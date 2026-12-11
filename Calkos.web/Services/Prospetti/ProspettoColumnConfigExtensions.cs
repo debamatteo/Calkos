@@ -26,7 +26,10 @@ namespace Calkos.web.Services.Prospetti
                 Export = c.Export && c.VisibileAgente,
                 SortOrder = c.SortOrder,
                 SortDirection = c.SortDirection,
-                VisibileAgente = c.VisibileAgente
+                VisibileAgente = c.VisibileAgente,
+                // ==== MODIFICA 11/12/2026 - INIZIO ====
+                Totalizza = c.Totalizza
+                // ==== MODIFICA 11/12/2026 - FINE ====
             }).ToList();
         }
     }

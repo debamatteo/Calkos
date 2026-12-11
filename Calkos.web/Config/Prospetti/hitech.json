@@ -48,7 +48,8 @@
       "label": "Nr.Pezzi",
       "visible": true,
       "format": "decimal:0.00",
-      "width": 1
+      "width": 1,
+      "totalizza": true
     },
     {
       "name": "PrezzoBase",
@@ -78,7 +79,8 @@
       "visible": true,
       "visibileAgente": false,
       "format": "currency",
-      "width": 2
+      "width": 2,
+      "totalizza": true
     },
     {
       "name": "Fatturata",

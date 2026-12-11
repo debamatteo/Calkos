@@ -47,6 +47,13 @@ namespace Calkos.web.Models.Prospetti
         /// </summary>
         public bool VisibileAgente { get; set; } = true;
 
+        // ==== MODIFICA 11/12/2026 - INIZIO ==== Totali nell'export Excel
+        /// <summary>
+        /// Se true, l'export Excel scrive il totale in fondo alla colonna.
+        /// Default false: le colonne senza "totalizza" nel json non vengono sommate.
+        /// </summary>
+        public bool Totalizza { get; set; }
+        // ==== MODIFICA 11/12/2026 - FINE ====
     }
 
     /// <summary>

@@ -174,9 +174,11 @@ namespace Calkos.web.Services.Export
         //  - Stessa formattazione dei clienti
         //  - Cambia solo la prima colonna (Agente)
         // ============================================================================
-
         public byte[] CreaExcelProspettoListaOrdini(IEnumerable<object> righe, List<ProspettoColumnConfig> colonne, string nomeMandatario, int mese, int anno)
         {
+            // ==== MODIFICA 11/12/2026 ====
+            // Titolo in tre celle, intestazioni a capo, totali in fondo alle colonne.
+
             using var wb = new XLWorkbook();
             var ws = wb.Worksheets.Add("Dati");
 
@@ -189,12 +191,18 @@ namespace Calkos.web.Services.Export
                 : "N/A";
 
             // TITOLO DINAMICO
-            string titolo = $"{nomeMandatario} - {descrizioneMese} {anno}";
+            // ==== MODIFICA 11/12/2026 - INIZIO ==== Mandatario, Mese e Anno in tre celle
+            var colonneDaEsportare = colonne.Where(x => x.Export).ToList();
 
-            // Richiamo del tuo helper
-            // Calcolo del numero di colonne esportate per centrare correttamente il titolo
-            int colonneEsportate = colonne.Count(x => x.Export);
-            ExcelHelper.SetTitolo(ws, titolo, 1, colonneEsportate);
+            ws.Cell(1, 1).Value = nomeMandatario;
+            ws.Cell(1, 2).Value = descrizioneMese;
+            ws.Cell(1, 3).Value = anno;
+
+            var intestazione = ws.Range(1, 1, 1, 3);
+            intestazione.Style.Font.Bold = true;
+            intestazione.Style.Font.FontSize = 16;
+            intestazione.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            // ==== MODIFICA 11/12/2026 - FINE ====
 
             // ============================================================
             // 2) HEADER DELLA TABELLA (Riga 3)
@@ -211,10 +219,24 @@ namespace Calkos.web.Services.Export
                 headerCell.Style.Fill.SetBackgroundColor(XLColor.LightGray);
                 headerCell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
 
+                // ==== MODIFICA 11/12/2026 - INIZIO ==== Testo a capo
+                headerCell.Style.Alignment.WrapText = true;
+                headerCell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                headerCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                // ==== MODIFICA 11/12/2026 - FINE ====
+
                 col++;
             }
 
+            // ==== MODIFICA 11/12/2026 - INIZIO ====
+            ws.Row(row).Height = 48; // circa tre righe di testo, sempre una sola riga di intestazione
+            // ==== MODIFICA 11/12/2026 - FINE ====
+
             row++;
+
+            // ==== MODIFICA 11/12/2026 - INIZIO ====
+            int rigaInizioDati = row; // serve per le formule dei totali
+            // ==== MODIFICA 11/12/2026 - FINE ====
 
             // ============================================================
             // 3) INSERIMENTO DATI DINAMICI
@@ -226,7 +248,7 @@ namespace Calkos.web.Services.Export
             // Estraiamo i criteri di ordinamento definiti nel JSON, ordinati per priorità (SortOrder)
             // 27/05/2026
             //============================================================
-   
+
 
             // 1. Filtriamo solo le colonne che hanno un valore in 'SortOrder' (richiesto l'ordinamento)
             //    e le ordiniamo in base a quel valore per stabilire la priorità (es. prima 1, poi 2, poi 3).
@@ -406,11 +428,53 @@ namespace Calkos.web.Services.Export
                 row++;
             }
 
+            // ==== MODIFICA 11/12/2026 - INIZIO ==== Totali in fondo alle colonne
+            int ultimaRigaDati = row - 1;
+
+            if (ultimaRigaDati >= rigaInizioDati) // senza righe non c'è nulla da sommare
+            {
+                for (int i = 0; i < colonneDaEsportare.Count; i++)
+                {
+                    if (!colonneDaEsportare[i].Totalizza)
+                        continue;
+
+                    int numeroColonna = i + 1;
+
+                    ws.Cell(row, numeroColonna).Value = "TOTALE";
+
+                    var datiColonna = ws.Range(rigaInizioDati, numeroColonna, ultimaRigaDati, numeroColonna);
+                    var cellaSomma = ws.Cell(row + 1, numeroColonna);
+                    cellaSomma.FormulaA1 = $"SUM({datiColonna.RangeAddress})";
+                    // stesso formato dei dati (numero o euro)
+                    cellaSomma.Style.NumberFormat.Format = ws.Cell(rigaInizioDati, numeroColonna).Style.NumberFormat.Format;
+
+                    var bloccoTotale = ws.Range(row, numeroColonna, row + 1, numeroColonna);
+                    bloccoTotale.Style.Font.Bold = true;
+                    bloccoTotale.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    bloccoTotale.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                    bloccoTotale.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                }
+            }
+            // ==== MODIFICA 11/12/2026 - FINE ====
+
             // ============================================================
             // 4) FINALIZZAZIONE FILE
             // ============================================================
             // Auto-dimensionamento delle colonne in base al contenuto generato
-            ws.Columns().AdjustToContents();
+            // ==== MODIFICA 11/12/2026 - INIZIO ====
+            // La larghezza si calcola dai dati in giù, così le intestazioni lunghe vanno a capo
+            int ultimaRiga = Math.Max(rigaInizioDati, row + 1);
+
+            for (int numeroColonna = 1; numeroColonna <= Math.Max(3, colonneDaEsportare.Count); numeroColonna++)
+            {
+                var colonnaExcel = ws.Column(numeroColonna);
+                colonnaExcel.AdjustToContents(rigaInizioDati, ultimaRiga);
+
+                // spazio minimo; le prime tre devono contenere anche il titolo
+                double larghezzaTitolo = numeroColonna <= 3 ? ws.Cell(1, numeroColonna).GetString().Length * 1.5 : 0;
+                colonnaExcel.Width = Math.Max(colonnaExcel.Width, Math.Max(15, larghezzaTitolo));
+            }
+            // ==== MODIFICA 11/12/2026 - FINE ====
 
             using var stream = new MemoryStream();
             wb.SaveAs(stream);
