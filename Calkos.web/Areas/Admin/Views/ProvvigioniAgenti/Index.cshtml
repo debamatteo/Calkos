@@ -135,9 +135,13 @@
                             <td class="fw-bold text-dark ps-custom">@(agente?.AgenteDescrizione ?? "N/D")</td>
                             <td>@(mandatario?.NomeMandatario ?? "N/D")</td>
                             <td>
-                                <span class="badge bg-light text-dark border fw-normal">
-                                    @(cliente?.RagioneSociale ?? "TUTTI")
-                                </span>
+                            <span class="badge bg-light text-dark border fw-normal">
+                                @* ==== MODIFICA 14/12/2026 - INIZIO ==== distingue riga senza cliente da cliente archiviato
+                                @(cliente?.RagioneSociale ?? "TUTTI") *@
+                               
+                                @(cliente?.RagioneSociale ?? (p.IdCliente.HasValue ? "Cliente archiviato" : "Nessun cliente (solo %)"))
+                                @* ==== MODIFICA 14/12/2026 - FINE ==== *@
+                            </span>
                             </td>
                             <td class="text-end">
                                 <span class="badge badge-percent">

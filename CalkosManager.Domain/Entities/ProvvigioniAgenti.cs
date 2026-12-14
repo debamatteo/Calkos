@@ -15,6 +15,10 @@ namespace CalkosManager.Domain.Entities
         [Required(ErrorMessage = "Il mandatario è obbligatorio")]
         public int IdMandatario { get; set; }
 
+        // ==== MODIFICA 14/12/2026 - INIZIO ====
+        // Cliente obbligatorio in inserimento e modifica. Il tipo resta int? per leggere le vecchie righe con NULL.
+        [Required(ErrorMessage = "Il cliente è obbligatorio")]
+        // ==== MODIFICA 14/12/2026 - FINE ====
         public int? IdCliente { get; set; }
 
         /// <summary>

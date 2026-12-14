@@ -71,6 +71,7 @@
                         <span asp-validation-for="IdMandatario" class="text-danger small"></span>
                     </div>
 
+                    @* ==== MODIFICA 14/12/2026 - INIZIO ==== cliente obbligatorio
                     <!-- CLIENTE (OPZIONALE) -->
                     <div class="col-md-6">
                         <label asp-for="IdCliente" class="form-label fw-bold">Cliente (opzionale)</label>
@@ -79,6 +80,16 @@
                         </select>
                         <span asp-validation-for="IdCliente" class="text-danger small"></span>
                     </div>
+                    *@
+                    <!-- CLIENTE -->
+                    <div class="col-md-6">
+                        <label asp-for="IdCliente" class="form-label fw-bold">Cliente</label>
+                        <select asp-for="IdCliente" class="form-select select2" asp-items="ViewBag.Clienti">
+                            <option value="">-- Seleziona Cliente --</option>
+                        </select>
+                        <span asp-validation-for="IdCliente" class="text-danger small"></span>
+                    </div>
+                    @* ==== MODIFICA 14/12/2026 - FINE ==== *@
 
                     <!-- PERCENTUALE -->
                     <div class="col-md-6">
