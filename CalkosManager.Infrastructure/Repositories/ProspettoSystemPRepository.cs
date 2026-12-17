@@ -530,7 +530,9 @@ namespace CalkosManager.Infrastructure.Repositories
             AND Mese = {mese}
             AND IdCliente = {idCliente}
             AND IdTipoPagamento = {idTipoPagamento}
-            AND (Fatturata = 0 OR Fatturata IS NULL);";
+            AND DaFatturare = 1
+            AND IsDeleted = 0
+            AND (Fatturata = 0 OR Fatturata IS NULL);";//17/12/2026
 
 
             using (var conn = new SqlConnection(_connectionString))

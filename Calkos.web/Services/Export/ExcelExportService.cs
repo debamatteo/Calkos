@@ -404,12 +404,24 @@ namespace Calkos.web.Services.Export
 
                         cell.Value = dt;
                     }
-
+                    //17/12/2026 Inizio
+                    // Tipi numerici nativi: nessun passaggio da stringa, quindi nessuna dipendenza
+                    // dalla cultura del server (punto o virgola come separatore decimale).
+                    else if (value is decimal or double or float or long or short or byte)
+                    {
+                        cell.Value = Convert.ToDouble(value);
+                    }
+                    // Valori arrivati come stringa ma numerici: stesso comportamento di prima del 15/12.
+                    // Le colonne con format "text" non arrivano qui (escono prima con continue).
+                    else if (decimal.TryParse(value.ToString(), out decimal valoreNumerico))
+                    {
+                        cell.Value = valoreNumerico;
+                    }
                     else
                     {
                         cell.Value = value.ToString();
                     }
-
+                    //17/12/2026 FINE
                     // ============================================================
                     //  FORMATTATORE DINAMICO BASATO SUL JSON
                     // ============================================================
