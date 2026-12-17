@@ -721,26 +721,37 @@
                 </div>
                 @*           <input type="hidden" id="DataConsegna" name="DataConsegna"
                        value="@(Model.DataConsegna?.ToString("yyyy-MM-dd") ?? "")" /> *@
+
+                @* 15/12/2026 nascondo scadenza *@
+
+                @* 
+
                 <div class="col-md-4">
                     <label class="form-label fw-bold">Scadenza</label>
                     <input asp-for="Scadenza" type="date" class="form-control" />
-                </div>
+                </div> *@
+
+
             </div>
 
             @* ============================================================
                SEZIONE: GESTIONE RITARDO E FATTURAZIONE — AGGIUNTA 30/09/2026
                ============================================================ *@
-
             @* MODIFICA 12/10/2026: per il ruolo Agente l'INTERA sezione "Gestione Ritardo e Fatturazione"
-              (compresi "Escludi da controllo ritardo" e "Da Fatturare") è invisibile.
-              Per gli altri ruoli (Admin/Operatore) il comportamento resta invariato. *@
-            @if (!isAgente)
-            {
-                <h5 class="fw-bold mt-4">Gestione Ritardo e Fatturazione</h5>
-                <div class="row g-3">
+               (compresi "Escludi da controllo ritardo" e "Da Fatturare") è invisibile.
+               Per gli altri ruoli (Admin/Operatore) il comportamento resta invariato. *@
+            @* 16/12/2026 INIZIO abilito la possibilità per gli agenti di impostare il campo DaFatturare *@
+            <h5 class="fw-bold mt-4">
+                @(isAgente ? "Fatturazione" : "Gestione Ritardo e Fatturazione")
+            </h5>
+            <div class="row g-3">
+
+                @* Escludi controllo ritardo: resta NON visibile per l'Agente *@
+                @if (!isAgente)
+                {
                     <div class="col-md-4">
                         <label class="form-label fw-bold d-block">Escludi da controllo ritardo</label>
-                        @if (campiEditabili && !isAgente) //30/09/20296 SE campiEditabili è TRUE E l’utente NON è Agente → ABILITA il controllo
+                        @if (campiEditabili)
                         {
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch"
@@ -761,47 +772,42 @@
                             <input type="hidden" asp-for="EscludiControlloRitardo" />
                         }
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold d-block">Da Fatturare</label>
-                        @if (campiEditabili && !isAgente)//30/09/20296 SE campiEditabili è TRUE E l’utente NON è Agente → ABILITA il controllo
-                        {
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch"
-                                       asp-for="DaFatturare" id="DaFatturare" />
-                                <label class="form-check-label" for="DaFatturare">
-                                    Ordine pronto per la fatturazione
-                                </label>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch"
-                                       checked="@(Model.DaFatturare ? "checked" : null)"
-                                       disabled="disabled" />
-                                <label class="form-check-label">Ordine pronto per la fatturazione</label>
-                            </div>
-                            <input type="hidden" asp-for="DaFatturare" />
-                        }
-                        <div class="form-text">
-                            Se disattivato, l'ordine viene escluso dalla Dashboard Provvigioni in fase di fatturazione.
+                }
+                else
+                {
+                    <input type="hidden" asp-for="EscludiControlloRitardo" />
+                }
+
+                @* Da Fatturare: visibile e modificabile anche dall'Agente *@
+                <div class="col-md-4">
+                    <label class="form-label fw-bold d-block">Da Fatturare</label>
+                    @if (campiEditabili)
+                    {
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch"
+                                   asp-for="DaFatturare" id="DaFatturare" />
+                            <label class="form-check-label" for="DaFatturare">
+                                Ordine pronto per la fatturazione
+                            </label>
                         </div>
+                    }
+                    else
+                    {
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch"
+                                   checked="@(Model.DaFatturare ? "checked" : null)"
+                                   disabled="disabled" />
+                            <label class="form-check-label">Ordine pronto per la fatturazione</label>
+                        </div>
+                        <input type="hidden" asp-for="DaFatturare" />
+                    }
+                    <div class="form-text">
+                        Se disattivato, l'ordine viene escluso dalla Dashboard Provvigioni in fase di fatturazione.
                     </div>
                 </div>
-            }
-            else
-            {
-                @* MODIFICA 12/10/2026: Agente -> sezione non visibile, ma i valori correnti devono comunque
-                  viaggiare nel POST (altrimenti i bool verrebbero azzerati a false al salvataggio).
-                  Il controller, inoltre, ripristina comunque i valori dal DB per l'Agente (vedi POST DettaglioOrdine). *@
-                <input type="hidden" asp-for="EscludiControlloRitardo" />
-                <input type="hidden" asp-for="DaFatturare" />
-            }
+            </div>
 
-
-
-
-
+            @* 16/12/2026 FINE abilito la possibilità per gli agenti di impostare il campo DaFatturare *@
 
 
 
@@ -946,7 +952,7 @@
                                                 "ProvvigioneFissa01_05","ProvvigioneFissa03",
                                                 "TotaleProvvigioneFissa","CIT","Delta","Perc_Delta_Provvigione",
                                                 "TotaleProvvigioneVariabile","TotaleProvvigioneFattura",
-                                                "DataConsegna","Scadenza","IdAgente","ProvvigioneAgente","IdTipoPagamento","Fatturare",
+                                                "DataConsegna","IdAgente","ProvvigioneAgente","IdTipoPagamento","Fatturare",
                                                 "IdMandatario", "IdFileImportato", "IdImportTradingAndConsulting", "DataInserimento",
                                                 "DataModifica", "Utente", "Anno", "Mese", "Fatturata", "DataFatturazione",
                                                 "IsDeleted", "RagioneSociale", "DescrizioneMateriale", "UnitaMisura",

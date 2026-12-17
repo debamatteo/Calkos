@@ -752,6 +752,16 @@ namespace Calkos.web.Areas.Admin.Controllers
             }
             // 20/10/2026 N5.3 FINE
 
+
+            // 16/12/2026 "EscludiControlloRitardo" e' invisibile per l'Agente: si ripristina il valore del DB
+            // (per un nuovo ordine il default e' false).
+            // "DaFatturare" e' modificabile anche dall'Agente: si usa il valore inviato dal form.
+            if (isAgente)
+            {
+                model.EscludiControlloRitardo = valoriDb?.EscludiControlloRitardo ?? false;
+            }
+
+
             // 26/10/2026 1 Nessun agente (segnaposto "— —" = 0 nella select): salvo NULL, non 0 (che sarebbe un
             // riferimento a un agente inesistente), e la provvigione agente a zero. Per il ruolo Agente il ramo
             // non scatta mai: IdAgente e' gia' stato forzato a quello loggato nel blocco sopra.

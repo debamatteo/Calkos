@@ -758,6 +758,16 @@ namespace Calkos.web.Areas.Admin.Controllers
             }
             // 20/10/2026 N5.3 FINE
 
+            // 16/12/2026 "EscludiControlloRitardo" e' invisibile per l'Agente: si ripristina il valore del DB
+            // (per un nuovo ordine il default e' false).
+            // "DaFatturare" e' modificabile anche dall'Agente: si usa il valore inviato dal form.
+            if (isAgente)
+            {
+                model.EscludiControlloRitardo = valoriDb?.EscludiControlloRitardo ?? false;
+            }
+
+
+
             // 26/10/2026 1 Nessun agente (segnaposto "— —" = 0 nella select): salvo NULL, non 0 (che sarebbe un
             // riferimento a un agente inesistente), e la provvigione agente a zero. Per il ruolo Agente il ramo
             // non scatta mai: IdAgente e' gia' stato forzato a quello loggato nel blocco sopra.
@@ -779,22 +789,11 @@ namespace Calkos.web.Areas.Admin.Controllers
 
             // 12/10/2026 INIZIO (rivisto 20/10/2026: riusa valoriDb gia' letto sopra, nessuna seconda GetById)
             // - "Misure" e' un campo dismesso: in modifica mantiene SEMPRE il valore storico del DB.
-            // - "EscludiControlloRitardo" e "DaFatturare" sono invisibili per l'Agente: si ripristina il valore del DB
-            //   (per un nuovo ordine il default e' false).
+            // - "EscludiControlloRitardo" per l'Agente e' gia' gestito sopra (blocco 16/12/2026).
+            // - "DaFatturare" e' modificabile anche dall'Agente: si usa il valore inviato dal form.
             if (valoriDb is not null)
             {
                 model.Misure = valoriDb.Misure;
-
-                if (isAgente)
-                {
-                    model.EscludiControlloRitardo = valoriDb.EscludiControlloRitardo;
-                    model.DaFatturare = valoriDb.DaFatturare;
-                }
-            }
-            else if (isAgente)
-            {
-                model.EscludiControlloRitardo = false;
-                model.DaFatturare = false;
             }
             // 12/10/2026 FINE
 

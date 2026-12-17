@@ -737,7 +737,13 @@ namespace Calkos.web.Areas.Admin.Controllers
 
 
 
-
+            // 16/12/2026 "EscludiControlloRitardo" e' invisibile per l'Agente: si ripristina il valore del DB
+            // (per un nuovo ordine il default e' false).
+            // "DaFatturare" e' modificabile anche dall'Agente: si usa il valore inviato dal form.
+            if (isAgente)
+            {
+                model.EscludiControlloRitardo = valoriDb?.EscludiControlloRitardo ?? false;
+            }
 
 
 

@@ -21,6 +21,11 @@ namespace Calkos.web.Services.Export
         //  - Genera una tabella formattata con header, bordi e numeri corretti
         //  - Formattazione professionale: colonne auto-fit, totali in grassetto
         // ============================================================================
+
+
+        // Excel/ClosedXML non rappresenta date precedenti al 01/01/1900 (serial date): oltre il limite solleva OverflowException.
+        private static readonly DateTime DataMinimaExcel = new(1900, 1, 1);
+
         public byte[] CreaExcelClienti(List<RigaCliente> righe, string titolo)
         {
             using var wb = new XLWorkbook();
@@ -374,14 +379,32 @@ namespace Calkos.web.Services.Export
                         // Gestione numeri interi (es. GiorniRitardo)
                         cell.Value = intValue;
                     }
+                    //else if (value is DateTime dt)
+                    //{
+                    //    cell.Value = dt;
+                    //}
+                    //else if (decimal.TryParse(value.ToString(), out decimal decimalValue))
+                    //{
+                    //    cell.Value = decimalValue;
+                    //}
+                    //15/12/2026
                     else if (value is DateTime dt)
                     {
+                        if (dt < DataMinimaExcel)
+                        {
+                            ////15/12/2026 Data non rappresentabile in Excel (tipico errore: anno digitato a 2 cifre, 0026 invece di 2026).
+                            // La scrivo come testo in rosso: l'export non si blocca e l'errore resta visibile nel file.
+                            cell.Value = dt.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+                            cell.Style.NumberFormat.Format = "@";
+                            cell.Style.Font.SetFontColor(XLColor.Red);
+                            cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+                            col++;
+                            continue; // salta il formattatore dinamico sotto, che imposterebbe un formato data su una cella di testo
+                        }
+
                         cell.Value = dt;
                     }
-                    else if (decimal.TryParse(value.ToString(), out decimal decimalValue))
-                    {
-                        cell.Value = decimalValue;
-                    }
+
                     else
                     {
                         cell.Value = value.ToString();

@@ -691,10 +691,12 @@ namespace Calkos.web.Areas.Admin.Controllers
             }
             // 20/10/2026 N5.3 FINE
 
+
             // 12/10/2026 INIZIO (rivisto 20/10/2026: riusa valoriDb gia' letto sopra, nessuna seconda GetById)
             // - "Spessore" e "Larghezza" sono campi dismessi: in modifica mantengono SEMPRE il valore storico del DB.
-            // - "EscludiControlloRitardo" e "DaFatturare" sono invisibili per l'Agente: si ripristina il valore del DB
+            // - "EscludiControlloRitardo" e' invisibile per l'Agente: si ripristina il valore del DB
             //   (per un nuovo ordine il default e' false).
+            //16/12/2026 - "DaFatturare" ora e' modificabile anche dall'Agente: si usa il valore inviato dal form.
             if (valoriDb is not null)
             {
                 model.Spessore = valoriDb.Spessore;
@@ -703,13 +705,13 @@ namespace Calkos.web.Areas.Admin.Controllers
                 if (isAgente)
                 {
                     model.EscludiControlloRitardo = valoriDb.EscludiControlloRitardo;
-                    model.DaFatturare = valoriDb.DaFatturare;
+                    //16/12/2026  DaFatturare NON viene piu' ripristinato dal DB
                 }
             }
             else if (isAgente)
             {
                 model.EscludiControlloRitardo = false;
-                model.DaFatturare = false;
+                //16/12/2026 DaFatturare NON viene piu' forzato a false
             }
             // 12/10/2026 FINE
 

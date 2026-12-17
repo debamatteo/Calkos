@@ -51,6 +51,28 @@
       "width": 1,
       "totalizza": true
     },
+
+    {
+      "name": "SpessoreNum",
+      "label": "Spess.",
+      "visible": true,
+      "format": "decimal:0.000",
+      "width": 1
+    },
+    {
+      "name": "LarghezzaNum",
+      "label": "Largh.",
+      "visible": true,
+      "format": "decimal:0.000",
+      "width": 1
+    },
+    {
+      "name": "DiametroNum",
+      "label": "Diam.",
+      "visible": true,
+      "format": "decimal:0.000",
+      "width": 1
+    },
     {
       "name": "PrezzoUnitario",
       "label": "Prezzo Unit",
