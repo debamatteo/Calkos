@@ -1311,6 +1311,8 @@ namespace Calkos.web.Areas.Admin.Controllers
 
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Operatore")]//18/12/2026 come gli altri mandatari: l'Agente non può ripristinare dal cestino
+
         public IActionResult RipristinaAjax(int id)
         {
             try

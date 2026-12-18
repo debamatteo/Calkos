@@ -305,7 +305,7 @@
                     }
                     <span asp-validation-for="DiametroNum" class="text-danger small"></span>
                 </div>
-                @* MODIFICA 12/10/2026: dismesso "Misure " RIMOSSI da questa sezione. Ora si trovano in "Altri Campi"
+                 @* MODIFICA 12/10/2026: dismesso "Misure " RIMOSSI da questa sezione. Ora si trovano in "Altri Campi" *@
 
             </div>
 
@@ -901,6 +901,7 @@
                                                 "IsDeleted", "RagioneSociale", "DescrizioneMateriale", "UnitaMisura",
                                                 "AgenteDescrizione", "PercentualeDefaultAgente", "TipoPagamento"
                                                 ,  "DataConsegna","EscludiControlloRitardo","DaFatturare"   // AGGIUNTA 30/09/2026
+                                                ,"SpessoreNum","LarghezzaNum","DiametroNum" // MODIFICA 18/12/2026: Esclusi perché inseriti in posizione dedicata
                                                 };
 
                             if (skip.Contains(prop.Name)) continue;

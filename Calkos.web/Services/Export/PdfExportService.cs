@@ -171,13 +171,22 @@ namespace Calkos.web.Services.Export
             }
 
             // ============================
-            // 2) DECIMALI (2 decimali fissi)
+            // 2) DECIMALI
             // ============================
+            // 18/12/2026 i decimali seguono il suffisso del JSON: "decimal:0.000" -> 3 cifre; senza suffisso 2 cifre
             if (format.Contains("decimal"))
             {
+                int cifre = 2;
+                var parti = format.Split(':');                 // format è già in minuscolo
+                if (parti.Length > 1)
+                {
+                    var dec = parti[1].Split('.');
+                    if (dec.Length > 1) cifre = dec[1].Length; // zeri dopo il punto
+                }
+
                 if (decimal.TryParse(value.ToString(), out decimal d))
-                    return d.ToString("#,##0.00", CultureInfo.GetCultureInfo("it-IT"));
-                return value.ToString();
+                    return d.ToString("N" + cifre, CultureInfo.GetCultureInfo("it-IT"));
+                    return value.ToString();
             }
 
             // ============================

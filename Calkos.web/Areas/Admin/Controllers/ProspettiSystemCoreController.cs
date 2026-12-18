@@ -784,30 +784,15 @@ namespace Calkos.web.Areas.Admin.Controllers
 
 
 
-
-
-
-
-
-
             // 12/10/2026 INIZIO (rivisto 20/10/2026: riusa valoriDb gia' letto sopra, nessuna seconda GetById)
             // - "Misure" e' un campo dismesso: in modifica mantiene SEMPRE il valore storico del DB.
-            // - "EscludiControlloRitardo" e "DaFatturare" sono invisibili per l'Agente: si ripristina il valore del DB
-            //   (per un nuovo ordine il default e' false).
+            // - 18/12/2026 "EscludiControlloRitardo" per l'Agente e' gia' gestito dal blocco 16/12/2026 sopra
+            //   (ripristino da DB, false per un nuovo ordine).
+            // - 18/12/2026 "DaFatturare" e' modificabile anche dall'Agente: si usa il valore inviato dal form
+            //   (allineato agli altri 8 mandatari; prima veniva ripristinato dal DB e la modifica andava persa).
             if (valoriDb is not null)
             {
                 model.Misure = valoriDb.Misure;
-
-                if (isAgente)
-                {
-                    model.EscludiControlloRitardo = valoriDb.EscludiControlloRitardo;
-                    model.DaFatturare = valoriDb.DaFatturare;
-                }
-            }
-            else if (isAgente)
-            {
-                model.EscludiControlloRitardo = false;
-                model.DaFatturare = false;
             }
             // 12/10/2026 FINE
 
@@ -817,6 +802,8 @@ namespace Calkos.web.Areas.Admin.Controllers
                 CaricaLookup(model);
                 return View(model);
             }
+
+
 
             // 08/10/2026 NUMERO ORDINE: se vuoto assegno un numero temporaneo TEMPAAAAMMGG (es. TEMP20261008).
             // Rimuovo l'eventuale errore di validazione sul campo, cosi' il salvataggio non viene bloccato.

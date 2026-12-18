@@ -466,6 +466,17 @@ namespace CalkosManager.Infrastructure.Repositories
             p.Fatturata = reader.GetIntSafe("Fatturata");
             p.DataFatturazione = reader.GetNullableDateTime("DataFatturazione");
 
+
+            // MODIFICA 18/12/2026 MISURE STATISTICHE (18,3) - INIZIO
+            // Prima Map non le leggeva: ogni GetById + Update (Data Consegna dalla lista, Escludi ritardo,
+            // salvataggio dal dettaglio) le riscriveva a NULL nel database.
+            p.SpessoreNum = reader.GetNullableDecimal("SpessoreNum");
+            p.LarghezzaNum = reader.GetNullableDecimal("LarghezzaNum");
+            p.DiametroNum = reader.GetNullableDecimal("DiametroNum");
+            // MODIFICA 18/12/2026 MISURE STATISTICHE (18,3) - FINE
+
+
+
             p.IsDeleted = reader.GetBoolSafe("IsDeleted");
 
             // ==== MODIFICA 28/09/2026 - INIZIO ==== Calcolo dinamico ritardo//1

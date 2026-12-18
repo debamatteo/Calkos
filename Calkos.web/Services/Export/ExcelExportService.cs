@@ -431,10 +431,18 @@ namespace Calkos.web.Services.Export
                         {
                             cell.Style.NumberFormat.Format = "#,##0";
                         }
-                        // Correzione: impostato a 2 decimali (#,##0.00) invece di 3
+                        // 18/12/2026 i decimali seguono il suffisso del JSON: "decimal:0.000" -> 3 cifre.
+                        // Senza suffisso restano 2 cifre, come prima.
                         else if (fmt.Contains("decimal"))
                         {
-                            cell.Style.NumberFormat.Format = "#,##0.00";
+                            int cifre = 2;
+                            var parti = fmt.Split(':');                 // fmt è già in minuscolo
+                            if (parti.Length > 1)
+                            {
+                                var dec = parti[1].Split('.');
+                                if (dec.Length > 1) cifre = dec[1].Length;   // zeri dopo il punto
+                            }
+                            cell.Style.NumberFormat.Format = cifre > 0 ? "#,##0." + new string('0', cifre) : "#,##0";
                         }
                         // Gestione specifica formato valuta con simbolo Euro
                         else if (fmt.Contains("currency"))

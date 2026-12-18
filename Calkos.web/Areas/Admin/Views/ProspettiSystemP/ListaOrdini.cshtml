@@ -343,17 +343,23 @@
                     locale: 'it-IT'
                 };
 
-                // --- FUNZIONE DI ARROTONDAMENTO E FORMATTAZIONE ---
-                function formattaDatoNumerico(valore, isCurrency) {
-                    let num = parseFloat(valore);
-                    if (isNaN(num)) return valore;
+        // 18/12/2026 i decimali seguono il suffisso del JSON ("decimal:0.000" -> 3 cifre); senza suffisso valgono i default sopra
+        function decimaliDaFormato(formato, isCurrency) {
+            var m = /decimal:0\.(0+)/i.exec(formato || '');
+            if (m) return m[1].length;
+            return isCurrency ? CONFIG_VISUALIZZAZIONE.decimaliValuta : CONFIG_VISUALIZZAZIONE.decimaliNumerici;
+        }
 
-                    return num.toLocaleString(CONFIG_VISUALIZZAZIONE.locale, {
-                        minimumFractionDigits: isCurrency ? CONFIG_VISUALIZZAZIONE.decimaliValuta : CONFIG_VISUALIZZAZIONE.decimaliNumerici,
-                        maximumFractionDigits: isCurrency ? CONFIG_VISUALIZZAZIONE.decimaliValuta : CONFIG_VISUALIZZAZIONE.decimaliNumerici
-                    });
-                }
+        function formattaDatoNumerico(valore, isCurrency, formato) {
+            let num = parseFloat(valore);
+            if (isNaN(num)) return valore;
 
+            const dec = decimaliDaFormato(formato, isCurrency);
+            return num.toLocaleString(CONFIG_VISUALIZZAZIONE.locale, {
+                minimumFractionDigits: dec,
+                maximumFractionDigits: dec
+            });
+        }
 
 
 
@@ -616,7 +622,7 @@
                                                     if ('@colFormat'.indexOf('currency') !== -1 || '@colFormat'.indexOf('decimal') !== -1) {
                                                         // Determiniamo se è valuta controllando il formato
                                                         let checkCurrency = '@colFormat'.indexOf('currency') !== -1;
-                                                        return formattaDatoNumerico(data, checkCurrency);
+                                                                return formattaDatoNumerico(data, checkCurrency, '@colFormat');//18/12/2026
                                                     }
 
                                                      return type === 'display' ? window.escapeHtml(data) : data;//20/10/2026 return data;
